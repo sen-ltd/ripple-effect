@@ -209,3 +209,11 @@ No runtime dependencies. TypeScript, Vite for the demo, Vitest for the tests.
 ## License
 
 MIT
+
+<!-- sen-publish:links -->
+## Links
+
+- 🌐 Demo: https://sen.ltd/portfolio/ripple-effect/
+- 📝 記事: https://qiita.com/sen-ltd/items/ce26df45a2a6c7ed2436
+- 📝 dev.to: https://dev.to/sendotltd/ripple-effect-the-rule-that-matters-most-never-shows-up-in-the-difficulty-rating-4n4g
+<!-- /sen-publish:links -->
