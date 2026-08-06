@@ -1,0 +1,22 @@
+{
+  "name": "ripple-effect",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ripple Effect (Hakyuu) with four rule sets inside. A region of size s holds 1..s, and two equal values k in a line must sit more than k apart — so the conflict graph is not fixed, it is a function of the value being placed. One board carries as many different line-conflict graphs as there are values. TypeScript, no runtime deps.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "generate": "vite-node tools/generate.mts",
+    "stats": "vite-node tools/stats.mts"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "vite-node": "^2.1.5",
+    "vitest": "^2.1.5"
+  },
+  "license": "MIT"
+}

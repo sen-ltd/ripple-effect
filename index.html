@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ripple Effect — the conflict graph depends on the number you are holding</title>
+    <meta
+      name="description"
+      content="Ripple Effect (Hakyuu) in the browser with five rule sets inside. A region of size s holds 1..s, and two equal values k in a line must sit more than k apart — so a row is not one all-different clique but a different graph for every value. The strongest rule in the solver never appears in a difficulty rating: it works on the region partition, and most random partitions have no solution at all."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1117'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%2338bdf8'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%2338bdf8' stroke-opacity='.6' stroke-width='1.6'/%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%2338bdf8' stroke-opacity='.3' stroke-width='1.4'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Ripple<span>Effect</span></h1>
+        <p class="sub">
+          Every outlined region of <em>s</em> cells holds <strong>1 to s</strong>,
+          each exactly once. And the rule it is named for: if the same value
+          <em>k</em> shows up twice in one row or one column, the two cells must
+          be <strong>more than k apart</strong> — a 1 needs one clear cell
+          between them, a 5 needs five. Click a cell to cycle through its
+          region's values, or select it and type a digit.
+        </p>
+      </header>
+
+      <div id="wrap">
+        <div id="board" aria-label="ripple effect board"></div>
+      </div>
+
+      <div class="hud"><span id="status"></span></div>
+
+      <div class="controls">
+        <label
+          >Size
+          <select id="size">
+            <option value="6">6×6</option>
+            <option value="8" selected>8×8</option>
+            <option value="10">10×10</option>
+          </select>
+        </label>
+        <label
+          >Hint level
+          <select id="rules">
+            <option value="region">region — 1..s, once each</option>
+            <option value="ripple" selected>ripple — + the distance rule</option>
+            <option value="hidden">hidden — + a value with one seat left</option>
+            <option value="lines">lines — + demand against capacity</option>
+            <option value="probe">probe — + singleton consistency</option>
+          </select>
+        </label>
+        <button id="new">New board</button>
+        <button id="hint">Hint</button>
+        <button id="solve">Solve</button>
+        <button id="clear">Clear</button>
+      </div>
+
+      <section class="notes">
+        <h2>A row is not one graph, it is one graph per value</h2>
+        <p>
+          In Sudoku a row is an all-different clique and stays that clique no
+          matter which digit you are holding. Here the row splits into
+          overlapping windows of width <em>k</em>+1, and the window depends on
+          <em>k</em>: the conflict graph for 1s (neighbours only) shares no edges
+          with the graph for 5s beyond its own. One board carries as many
+          line-conflict graphs as it has distinct values, and a propagator that
+          only knows about <em>the row</em> cannot express any of them.
+        </p>
+
+        <h2>The partition is already the puzzle</h2>
+        <p>
+          Before a single number is written, the region partition can be
+          unsatisfiable. The smallest example: two size-1 regions sitting side by
+          side. Both are forced 1s, one step apart, and 1s need a gap. The
+          counting version is bigger and does far more damage — every region of
+          size <em>v</em> or more must spend exactly one <em>v</em>, while each
+          row holds at most ⌈n/(v+1)⌉ of them. Cut a 6×6 board into eighteen
+          dominoes and it is over: <strong>eighteen regions want a 2 and the
+          board has room for twelve</strong>.
+        </p>
+        <p>
+          Most randomly drawn partitions die this way. The numbers are in the
+          repository's stats output, and they are the reason the generator draws
+          a skeleton and asks "does this have <em>any</em> solution" before it
+          ever thinks about givens.
+        </p>
+
+        <h2>The strongest rule never shows up in a difficulty rating</h2>
+        <p>
+          Demand against capacity, applied line by line, is the sharpest thing in
+          this solver — and on a board that already carries its givens it decides
+          almost nothing extra, because by then the cheaper rules have got there
+          first. Not one board in the shipped bank is labelled
+          <code>lines</code>. Its whole contribution is upstream, on the
+          skeleton, deciding which boards get to exist. A rule can be
+          indispensable to the generator and dead weight to the solver, and the
+          difficulty column will never tell you.
+        </p>
+
+        <h2>Givens are monotone, skeletons are not</h2>
+        <p>
+          A given is written on a cell whose value the intended solution already
+          fixes, so adding one cannot change that solution — it can only remove
+          rivals. Termination is free: in the worst case every cell becomes a
+          given. The partition has no such courtesy, which is why it is drawn
+          first, tested, and thrown away wholesale when it fails.
+        </p>
+      </section>
+
+      <footer>
+        <p>
+          Every board is cross-checked by two brute-force counters that
+          enumerate opposite halves of the problem — one walks the cells in
+          row-major order, the other hands each region a permutation of 1..s —
+          plus a propagation-backed counter and an independent validator that
+          re-reads the distance rule from scratch.
+        </p>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
